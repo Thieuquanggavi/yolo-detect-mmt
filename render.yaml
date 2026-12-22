@@ -1,0 +1,40 @@
+# Render Blueprint: Dashboard > New > Blueprint > chọn repo này.
+# Hai biến `sync: false` được Render hỏi khi tạo lần đầu, không nằm trong mã nguồn.
+services:
+  - type: web
+    name: yolo-detect-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit      # tự triển khai khi push lên main
+    envVars:
+      - key: CORS_ORIGINS          # ví dụ https://yolo-detect-web.onrender.com
+        sync: false
+      # Gói miễn phí chỉ có 0.1 CPU và 512 MB RAM nên giảm tải:
+      - key: IMGSZ
+        value: 320
+      - key: VIDEO_STRIDE
+        value: 5
+      - key: MAX_VIDEO_SIDE
+        value: 640
+      - key: MAX_VIDEO_SECONDS
+        value: 5
+      - key: MAX_VIDEO_MB
+        value: 10
+      - key: MAX_IMAGE_MB
+        value: 8
+
+  - type: web
+    name: yolo-detect-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    envVars:
+      - key: VITE_API_URL          # ví dụ https://yolo-detect-api.onrender.com
+        sync: false

@@ -1,0 +1,32 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      MODEL_NAME: ${MODEL_NAME:-yolo26n.pt}
+      IMGSZ: ${IMGSZ:-640}
+      DEFAULT_CONF: ${DEFAULT_CONF:-0.25}
+      MAX_IMAGE_MB: ${MAX_IMAGE_MB:-10}
+      MAX_VIDEO_MB: ${MAX_VIDEO_MB:-25}
+      MAX_VIDEO_SECONDS: ${MAX_VIDEO_SECONDS:-10}
+      MAX_VIDEO_SIDE: ${MAX_VIDEO_SIDE:-1280}
+      VIDEO_STRIDE: ${VIDEO_STRIDE:-1}
+      RESULT_TTL_SECONDS: ${RESULT_TTL_SECONDS:-600}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      HOST: ${BACKEND_HOST:-0.0.0.0}
+    expose: ["8000"]   # chỉ các container cùng mạng thấy, không mở ra máy host
+    networks: [app]
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [app]
+    restart: unless-stopped
+
+networks:
+  app:
+    driver: bridge

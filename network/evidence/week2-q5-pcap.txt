@@ -1,0 +1,13 @@
+$ shark -d udp.port==1-65535,dns -Y dns or tcp.flags.syn==1 or http or tcp.flags.fin==1
+    1   0.000000    127.0.0.1 → 127.0.0.11   DNS 67 Standard query 0x5ccc A backend
+    2   0.000342   127.0.0.11 → 127.0.0.1    DNS 90 Standard query response 0x5ccc A backend A 172.18.0.2
+    3   0.000493   172.18.0.3 → 172.18.0.2   TCP 74 58840 → 8000 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM TSval=213234983 TSecr=0 WS=1024
+    4   0.000516   172.18.0.2 → 172.18.0.3   TCP 74 8000 → 58840 [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460 SACK_PERM TSval=1446236921 TSecr=213234983 WS=1024
+   21   0.000953   172.18.0.3 → 172.18.0.2   HTTP 37404 POST /api/detect/image HTTP/1.1  (JPEG JFIF image)
+   48   0.100465   172.18.0.2 → 172.18.0.3   HTTP/JSON 13975 HTTP/1.1 200 OK , JSON (application/json)
+   50   0.101020   172.18.0.3 → 172.18.0.2   TCP 66 58840 → 8000 [FIN, ACK] Seq=137909 Ack=367645 Win=576512 Len=0 TSval=213235083 TSecr=1446237021
+   51   0.101292   172.18.0.2 → 172.18.0.3   TCP 66 8000 → 58840 [FIN, ACK] Seq=367645 Ack=137910 Win=98304 Len=0 TSval=1446237022 TSecr=213235083
+
+$ shark -Y http.request.method==POST -T fields -e ip.src -e ip.dst -e http.request.uri -e http.content_type -e mime_multipart.header.content-disposition
+172.18.0.3	172.18.0.2	/api/detect/image	multipart/form-data; boundary=------------------------1HqZmiAXXbQ2cr8daqtPfz	form-data;name="file";filename="00000000_test.jpg"
+

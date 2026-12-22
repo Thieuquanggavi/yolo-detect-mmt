@@ -1,0 +1,4 @@
+$ curl -s -w \nupload_bytes=%{size_upload} total_s=%{time_total}\n -F file=@samples/test.mp4 http://localhost:8000/api/detect/video
+{"filename":"test.mp4","conf":0.25,"width":640,"height":480,"fps":15.0,"frames":60,"frames_inferred":60,"duration_s":4.0,"inference_ms":4596.0,"processing_ms":4867.0,"total_detections":231,"detections_by_class":{"person":169,"bus":60,"stop sign":2},"max_per_frame":{"person":3,"bus":1,"stop sign":1},"video_url":"/api/results/331056e2a9d145419d937bb76f1ebb30.mp4","expires_in_s":600}
+upload_bytes=162815 total_s=4.881531
+

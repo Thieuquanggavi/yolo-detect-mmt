@@ -1,0 +1,27 @@
+# Origin được phép: có Access-Control-Allow-Origin
+$ curl -si -H Origin: http://localhost:5173 http://localhost:8000/health
+HTTP/1.1 200 OK
+date: Tue, 22 Dec 2026 06:41:14 GMT
+server: uvicorn
+content-length: 51
+content-type: application/json
+access-control-allow-origin: http://localhost:5173
+vary: Origin
+
+{"status":"ok","model":"yolo26n.pt","uptime_s":4.7}
+# Origin lạ: server vẫn trả 200 nhưng không có header đó
+$ curl -si -H Origin: http://localhost:9999 http://localhost:8000/health
+HTTP/1.1 200 OK
+date: Tue, 22 Dec 2026 06:41:14 GMT
+server: uvicorn
+content-length: 51
+content-type: application/json
+vary: Origin
+
+{"status":"ok","model":"yolo26n.pt","uptime_s":4.7}
+# Tạm tắt CORS cho frontend (CORS_ORIGINS=http://localhost:9999), mở http://localhost:5173 bằng Chromium
+[console] Access to fetch at 'http://localhost:8000/health' from origin 'http://localhost:5173' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+[console] Access to XMLHttpRequest at 'http://localhost:8000/api/detect/image' from origin 'http://localhost:5173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+# Log của backend trong cùng lúc đó
+INFO:     127.0.0.1:50430 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50430 - "OPTIONS /api/detect/image HTTP/1.1" 400 Bad Request

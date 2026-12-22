@@ -1,0 +1,25 @@
+$ docker compose ps backend
+NAME                 IMAGE              COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+yolo-web-backend-1   yolo-web-backend   "sh -c 'exec uvicorn…"   backend   8 seconds ago   Up 5 seconds (healthy)   8000/tcp
+
+$ inside 6956d247b2a9cb4dcbcec08f838635d03f29d8e4639462cb94356f802ea95781 ss -ltnp
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      2048       127.0.0.1:8000       0.0.0.0:*   
+LISTEN 0      4096      127.0.0.11:44555      0.0.0.0:*   
+
+$ curl -si http://localhost:8080/health
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.31.11
+Date: Tue, 22 Dec 2026 06:37:00 GMT
+Content-Type: text/html
+Content-Length: 158
+Connection: keep-alive
+
+<html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.31.11</center>
+</body>
+</html>
+
