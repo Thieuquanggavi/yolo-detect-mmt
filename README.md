@@ -186,4 +186,10 @@ Tôi dùng Claude (Anthropic) để viết phần lớn mã nguồn, cấu hình
 ## Tự đánh giá cá nhân
 
 ### Bùi Quang Thiều, 20233659
-ĐIỀN: khoảng nửa trang, tự viết đã làm gì và học được gì.
+**Phần tôi làm.** Tôi làm bài một mình. Tôi chọn đề tài YOLO, chuẩn bị máy, tài khoản GitHub và Render, và quyết định để repo công khai. Phần lớn mã nguồn, cấu hình và bản nháp tài liệu do Claude viết theo yêu cầu của tôi, như đã ghi ở mục "Sử dụng công cụ AI". Các phép đo mạng được chạy trên máy của tôi và trên dịch vụ Render của tôi.
+
+**Điều tôi học được.** Tôi hiểu rõ hơn đường đi của một request: phân giải tên miền, bắt tay TCP, bắt tay TLS, rồi mới tới HTTP. Tôi hiểu vì sao cổng 5173 và 8000 là hai origin, và vì sao nginx làm lỗi CORS biến mất khi chạy Docker. Khi so sánh hai file bắt gói, tôi thấy HTTP để lộ cả tên ảnh, còn HTTPS chỉ để lộ địa chỉ và tên miền.
+
+**Phần khó nhất.** Khó nhất là phân biệt chậm do mạng với chậm do server. Số liệu khởi động nguội cho thấy DNS, TCP và TLS chỉ mất khoảng 0,2 giây, còn chờ server mất 42,4 giây.
+
+**Điều còn hạn chế.** Tôi còn dựa nhiều vào công cụ AI khi viết mã. Nếu làm tiếp, tôi muốn tự viết phần xử lý video ở chế độ nền và thử xuất mô hình sang ONNX.
