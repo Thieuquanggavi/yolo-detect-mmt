@@ -59,7 +59,9 @@ Trên trình duyệt, khi backend tạm chạy với danh sách cho phép không
 [backend] "GET /health HTTP/1.1" 200 OK
 ```
 
-ĐIỀN: ảnh chụp lỗi CORS trong DevTools.
+![Tab Console của DevTools báo lỗi CORS](docs/devtools-week1-cors.png)
+
+Ảnh chụp cửa sổ DevTools của Chromium (Chrome for Testing 153) chạy ở chế độ headless trên máy cá nhân. Dòng `net::ERR_FAILED 200 (OK)` cho thấy server đã trả 200 nhưng trình duyệt không giao response cho mã JavaScript.
 
 Với origin lạ, server vẫn trả 200 vì CORS **không phải tường lửa của server**. Request đã tới nơi, được xử lý và response đã về tới máy. Chính trình duyệt kiểm tra header `Access-Control-Allow-Origin`, thấy thiếu, và không cho mã JavaScript đọc response. `curl` không áp dụng quy tắc này nên vẫn đọc được bình thường.
 
@@ -220,7 +222,9 @@ Bằng chứng: [week3-q3-preflight.txt](network/evidence/week3-q3-preflight.txt
 | `https://yolo-detect-web.onrender.com` | 200 | `https://yolo-detect-web.onrender.com` |
 | `https://example.com` | 400 (`Disallowed CORS origin`) | không có |
 
-ĐIỀN: ảnh chụp request `OPTIONS` với các header `Access-Control-*`.
+![Tab Network của DevTools với request OPTIONS](docs/devtools-week3-preflight.png)
+
+Ảnh chụp cửa sổ DevTools của Chromium (Chrome for Testing 153) chạy ở chế độ headless trên máy cá nhân, khi gửi `20233659_test.jpg` từ trang trên Render. Request `OPTIONS` có `Origin` và `Access-Control-Request-Method: POST`; response trả `Access-Control-Allow-Origin` đúng tên miền của frontend.
 
 Trình duyệt gửi preflight vì frontend theo dõi tiến độ upload. Một form multipart gửi bằng `fetch` thông thường sẽ không có preflight. Backend trả `access-control-max-age: 600`, nên trong 10 phút sau đó trình duyệt có thể không hỏi lại. Muốn chụp lại preflight, tick *Disable cache* trong DevTools.
 
