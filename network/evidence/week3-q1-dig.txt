@@ -1,0 +1,56 @@
+$ t dig yolo-detect-web.onrender.com
+
+; <<>> DiG 9.20.30 <<>> yolo-detect-web.onrender.com
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 14895
+;; flags: qr rd ra; QUERY: 1, ANSWER: 9, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;yolo-detect-web.onrender.com.	IN	A
+
+;; ANSWER SECTION:
+yolo-detect-web.onrender.com. 377 IN	CNAME	gcp-us-west1-1.origin.onrender.com.
+gcp-us-west1-1.origin.onrender.com. 67 IN CNAME	gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com. 67 IN CNAME	gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.18
+
+;; Query time: 102 msec
+;; SERVER: 192.168.65.7#53(192.168.65.7) (UDP)
+;; WHEN: Tue Dec 22 09:27:58 UTC 2026
+;; MSG SIZE  rcvd: 259
+
+
+$ t dig yolo-detect-api.onrender.com
+
+; <<>> DiG 9.20.30 <<>> yolo-detect-api.onrender.com
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 6112
+;; flags: qr rd ra; QUERY: 1, ANSWER: 9, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;yolo-detect-api.onrender.com.	IN	A
+
+;; ANSWER SECTION:
+yolo-detect-api.onrender.com. 377 IN	CNAME	gcp-us-west1-1.origin.onrender.com.
+gcp-us-west1-1.origin.onrender.com. 67 IN CNAME	gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com. 67 IN CNAME	gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net.
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.18
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.16
+gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net. 240 IN A	216.24.57.18
+
+;; Query time: 6 msec
+;; SERVER: 192.168.65.7#53(192.168.65.7) (UDP)
+;; WHEN: Tue Dec 22 09:27:58 UTC 2026
+;; MSG SIZE  rcvd: 259
+
+

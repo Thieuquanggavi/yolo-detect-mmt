@@ -1,0 +1,11 @@
+# lần 1 sau khi nghỉ, 17:13:39
+$ t curl -m 180 -o /dev/null -s -w dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total} http=%{http_code} x-render-routing=%header{x-render-routing}\n https://yolo-detect-api.onrender.com/health
+dns=0.142908 tcp=0.175834 tls=0.213567 ttfb=42.662012 total=42.662082 http=200 x-render-routing=
+
+# 17:14:22: dừng sau 43 giây kể từ request đầu tiên
+$ t curl -s https://yolo-detect-api.onrender.com/health
+{"status":"ok","model":"yolo26n.pt","uptime_s":3.3}
+# ngay sau đó
+$ t curl -m 180 -o /dev/null -s -w dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total} http=%{http_code} x-render-routing=%header{x-render-routing}\n https://yolo-detect-api.onrender.com/health
+dns=0.008510 tcp=0.050280 tls=0.160017 ttfb=0.294938 total=0.295753 http=200 x-render-routing=
+

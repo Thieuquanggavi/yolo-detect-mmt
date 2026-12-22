@@ -1,0 +1,33 @@
+$ t curl -si -X OPTIONS -H Origin: https://yolo-detect-web.onrender.com -H Access-Control-Request-Method: POST https://yolo-detect-api.onrender.com/api/detect/image
+HTTP/2 200 
+date: Tue, 22 Dec 2026 09:28:42 GMT
+content-type: text/plain; charset=utf-8
+access-control-allow-methods: GET, POST
+access-control-allow-origin: https://yolo-detect-web.onrender.com
+access-control-max-age: 600
+rndr-id: 93bba5b5-c735-4817
+server: cloudflare
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+vary: Accept-Encoding
+x-render-origin-server: uvicorn
+cf-cache-status: DYNAMIC
+cf-ray: a6de180adf6b85d5-HKG
+alt-svc: h3=":443"; ma=86400
+
+OK
+$ t curl -si -X OPTIONS -H Origin: https://example.com -H Access-Control-Request-Method: POST https://yolo-detect-api.onrender.com/api/detect/image
+HTTP/2 400 
+date: Tue, 22 Dec 2026 09:28:43 GMT
+content-type: text/plain; charset=utf-8
+access-control-allow-methods: GET, POST
+access-control-max-age: 600
+cf-cache-status: DYNAMIC
+rndr-id: 269fb56e-73b0-4d30
+server: cloudflare
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+vary: Accept-Encoding
+x-render-origin-server: uvicorn
+cf-ray: a6de1917c92330fc-HKG
+alt-svc: h3=":443"; ma=86400
+
+Disallowed CORS origin

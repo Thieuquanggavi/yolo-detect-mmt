@@ -1,0 +1,14 @@
+# Lần đo đầu, 16:27:53 ngày 22/12/2026, sau 17 phút nghỉ. Cả ba lần đều là 502 do proxy của Render trả (x-render-routing: no-deploy).
+# Không có deploy mới lúc đó; backend trả lời lại từ khoảng 16:28:43. Lần đo chính: week3-q4-timing.txt
+# lần 1 (sau khi nghỉ)
+$ t curl -m 180 -o /dev/null -s -w dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total} http=%{http_code}\n https://yolo-detect-api.onrender.com/health
+dns=0.055440 tcp=0.097969 tls=0.161114 ttfb=0.272858 total=0.457736 http=502
+
+# lần 2 (ngay sau đó)
+$ t curl -m 180 -o /dev/null -s -w dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total} http=%{http_code}\n https://yolo-detect-api.onrender.com/health
+dns=0.018256 tcp=0.068306 tls=0.117204 ttfb=0.409216 total=0.558795 http=502
+
+# lần 3
+$ t curl -m 180 -o /dev/null -s -w dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total} http=%{http_code}\n https://yolo-detect-api.onrender.com/health
+dns=0.014099 tcp=0.054791 tls=0.104538 ttfb=0.214357 total=0.368930 http=502
+

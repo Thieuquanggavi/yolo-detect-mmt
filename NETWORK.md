@@ -180,26 +180,32 @@ Bộ lọc hữu ích: `tcp.flags.syn==1`, `http.request.method=="POST"`, `mime_
 
 ## Tuần 3: Internet công cộng
 
-> Phần này cần chạy `scripts/evidence_week3.sh` sau khi deploy. Các ô `ĐIỀN` lấy từ output; phần giải thích đã viết sẵn cần đối chiếu lại với số liệu thật.
+Đo ngày 22/12/2026 từ máy cá nhân tới hai dịch vụ trên Render: frontend `https://yolo-detect-web.onrender.com`, backend `https://yolo-detect-api.onrender.com`.
 
 ### 1. DNS của hai tên miền
 
-| Tên miền | Loại bản ghi | TTL | IP |
-|---|---|---|---|
-| frontend | ĐIỀN | ĐIỀN | ĐIỀN |
-| backend | ĐIỀN | ĐIỀN | ĐIỀN |
+Bằng chứng: [week3-q1-dig.txt](network/evidence/week3-q1-dig.txt)
 
-IP trả về là của **proxy nền tảng**, không phải của container. Cách nhận biết: container có IP private và nghe ở cổng `PORT`, trong khi IP này là công khai và trả lời ở cổng 443; chứng chỉ TLS do proxy trình ra dù mã FastAPI không hề cấu hình TLS; các header response (`server`, `cf-ray` hoặc tương tự) do proxy thêm vào. ĐIỀN: header quan sát được.
+| Tên miền | Loại bản ghi | TTL (giây) | IP |
+|---|---|---|---|
+| `yolo-detect-web.onrender.com` | CNAME → CNAME → A | 377 → 67 → 240 | 216.24.57.16, 216.24.57.18 |
+| `yolo-detect-api.onrender.com` | CNAME → CNAME → A | 377 → 67 → 240 | 216.24.57.16, 216.24.57.18 |
+
+Cả hai tên đi qua `gcp-us-west1-1.origin.onrender.com` rồi `gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net`, và ra cùng hai IP. TTL là thời gian còn lại trong bộ nhớ đệm của DNS server lúc hỏi.
+
+IP trả về là của **proxy nền tảng**, không phải của container. Cách nhận biết: container có IP private và nghe ở cổng `PORT`, trong khi IP này là công khai và trả lời ở cổng 443; chứng chỉ TLS do proxy trình ra dù mã FastAPI không hề cấu hình TLS; các header response (`server`, `cf-ray` hoặc tương tự) do proxy thêm vào. Header quan sát được: `server: cloudflare`, `cf-ray: ...-HKG`, `rndr-id`, còn `x-render-origin-server: uvicorn` cho biết server thật đứng sau proxy.
 
 ### 2. TLS và số vòng RTT
 
+Bằng chứng: [week3-q2-tls.txt](network/evidence/week3-q2-tls.txt)
+
 | | |
 |---|---|
-| Phiên bản TLS | ĐIỀN |
-| Bộ mã | ĐIỀN |
-| Tổ chức cấp chứng chỉ | ĐIỀN |
-| Hiệu lực | ĐIỀN |
-| Giao thức qua ALPN | ĐIỀN |
+| Phiên bản TLS | TLS 1.3 |
+| Bộ mã | `TLS_AES_256_GCM_SHA384`, trao đổi khoá `X25519MLKEM768` |
+| Tổ chức cấp chứng chỉ | Google Trust Services, CN=WE1 (chứng chỉ cho `*.onrender.com`) |
+| Hiệu lực | 19/11/2026 đến 17/02/2027 (GMT) |
+| Giao thức qua ALPN | `h2` (HTTP/2) |
 
 Với TLS 1.3, byte HTTP đầu tiên được gửi sau **2 RTT**: 1 RTT cho bắt tay TCP, 1 RTT cho bắt tay TLS (ClientHello, ServerHello). Nếu DNS chưa có trong bộ nhớ đệm thì thêm thời gian hỏi DNS, ít nhất 1 RTT tới DNS server. TLS 1.2 cần 2 RTT cho phần TLS, tổng cộng 3 RTT.
 
@@ -207,34 +213,58 @@ Với TLS 1.3, byte HTTP đầu tiên được gửi sau **2 RTT**: 1 RTT cho b�
 
 Ở Tuần 2, trang và API cùng origin nhờ nginx. Trên Render, static site và backend có hai tên miền khác nhau nên là hai origin, và trình duyệt gọi thẳng backend. Backend phải cho phép đúng tên miền HTTPS của frontend qua `CORS_ORIGINS`.
 
-Bằng chứng: `week3-q3-preflight.txt` và ảnh DevTools. ĐIỀN: ảnh chụp request `OPTIONS` với các header `Access-Control-*`.
+Bằng chứng: [week3-q3-preflight.txt](network/evidence/week3-q3-preflight.txt)
+
+| `Origin` của preflight | Mã | `access-control-allow-origin` |
+|---|---|---|
+| `https://yolo-detect-web.onrender.com` | 200 | `https://yolo-detect-web.onrender.com` |
+| `https://example.com` | 400 (`Disallowed CORS origin`) | không có |
+
+ĐIỀN: ảnh chụp request `OPTIONS` với các header `Access-Control-*`.
 
 Trình duyệt gửi preflight vì frontend theo dõi tiến độ upload. Một form multipart gửi bằng `fetch` thông thường sẽ không có preflight. Backend trả `access-control-max-age: 600`, nên trong 10 phút sau đó trình duyệt có thể không hỏi lại. Muốn chụp lại preflight, tick *Disable cache* trong DevTools.
 
 ### 4. Thời gian từng giai đoạn
+
+Bằng chứng: [week3-q4-timing.txt](network/evidence/week3-q4-timing.txt)
 
 Các mốc của curl là cộng dồn, nên lấy hiệu của hai mốc liền nhau.
 
 | | DNS | TCP | TLS | Chờ server | Tổng |
 |---|---|---|---|---|---|
 | Cách tính | `namelookup` | `connect − namelookup` | `appconnect − connect` | `starttransfer − appconnect` | `total` |
-| Sau khi nghỉ lâu | ĐIỀN | ĐIỀN | ĐIỀN | ĐIỀN | ĐIỀN |
-| Ngay sau đó | ĐIỀN | ĐIỀN | ĐIỀN | ĐIỀN | ĐIỀN |
+| Sau khi nghỉ 17 phút | 143 ms | 33 ms | 38 ms | **42,4 giây** | 42,7 giây |
+| Ngay sau đó | 9 ms | 42 ms | 110 ms | 135 ms | 296 ms |
 
-Khởi động nguội làm chậm giai đoạn **chờ server**. DNS, TCP và TLS do proxy của nền tảng trả lời, mà proxy luôn thức; chỉ container backend phải khởi động và nạp mô hình.
+Khởi động nguội làm chậm giai đoạn **chờ server**. DNS, TCP và TLS do proxy của nền tảng trả lời, mà proxy luôn thức; chỉ container backend phải khởi động và nạp mô hình. Ngay sau lần đầu, `/health` báo `uptime_s` = 3,3, tức tiến trình backend vừa mới chạy.
+
+Ở một lần đo trước đó, cũng sau 17 phút nghỉ, proxy không giữ request để chờ mà trả ngay **502** với header `x-render-routing: no-deploy` cho ba lần gọi đầu ([week3-q4-timing-502.txt](network/evidence/week3-q4-timing-502.txt)). Vì vậy client nên thử lại khi gặp 502.
 
 ### 5. File quá lớn và video quá dài
 
+Bằng chứng: [week3-q5-limits.txt](network/evidence/week3-q5-limits.txt)
+
 | Thử nghiệm | Mã | Do ai trả |
 |---|---|---|
-| File 60 MB | ĐIỀN | ĐIỀN |
-| Video 16 giây | ĐIỀN | ĐIỀN |
+| File 60 MB | không nhận được mã | Hết 20 phút mới gửi được 49,8 MB (khoảng 41 KB/s), curl tự dừng. Không kết luận được ai sẽ từ chối |
+| File 12 MB | **413** | FastAPI: JSON `Dữ liệu gửi lên vượt giới hạn 11 MB`, có `vary: Origin` |
+| Video 16 giây | **422** | FastAPI: JSON `Video dài hơn giới hạn 5 giây`, có `vary: Origin` |
 
 Cách phân biệt: lỗi của FastAPI là JSON có dạng `{"detail": "..."}` bằng tiếng Việt, kèm `vary: Origin`, và có dòng tương ứng trong log backend. Lỗi của proxy thường là trang HTML hoặc văn bản ngắn, và **không** có dòng nào trong log backend vì request chưa tới container.
 
 ### 6. So sánh `week3.pcapng` với `week2.pcapng`
 
-ĐIỀN: số khung của truy vấn DNS, `SYN`/`SYN-ACK`/`ACK`, ClientHello (SNI), ServerHello.
+Bằng chứng: [week3-q6-pcap.txt](network/evidence/week3-q6-pcap.txt). File bắt gói: [week3.pcapng](network/week3.pcapng).
+
+| Khung | Nội dung |
+|---|---|
+| 1 đến 4 | DNS: hỏi AAAA và A của `yolo-detect-api.onrender.com`; khung 4 trả lời CNAME và A `216.24.57.18`, `216.24.57.16` |
+| 5, 6, 7 | Bắt tay TCP `SYN`, `SYN-ACK`, `ACK` tới `216.24.57.18:443`; SYN tới SYN-ACK là 38 ms |
+| 8 | ClientHello, SNI `yolo-detect-api.onrender.com` đọc được dù chưa có khoá |
+| 10 | ServerHello, chọn TLS 1.3; sau ClientHello 39 ms |
+| 14, 16 | Chứng chỉ và `Finished` của server, rồi `Finished` của client |
+| 18 | `POST /api/detect/image` qua HTTP/2, chỉ thấy khi có khoá phiên |
+| 41 | Đoạn cuối của ảnh, `filename="20233659_test.jpg"`, chỉ thấy khi có khoá phiên |
 
 | Người nghe lén thấy | Tuần 2 (HTTP) | Tuần 3 (HTTPS) |
 |---|---|---|
@@ -244,4 +274,4 @@ Cách phân biệt: lỗi của FastAPI là JSON có dạng `{"detail": "..."}` 
 | Đường dẫn, header, mã trạng thái | có | không |
 | Tên file, nội dung ảnh, kết quả JSON | có | không |
 
-Tên file chứa MSSV nằm trong phần đã mã hoá. Để giảng viên kiểm tra được, script nhúng khoá phiên của riêng lần gửi đó vào `week3.pcapng`, nên Wireshark tự giải mã và hiện `filename="<MSSV>_test.jpg"`. Người nghe lén trên đường truyền không có khoá này.
+Tên file chứa MSSV nằm trong phần đã mã hoá. Để giảng viên kiểm tra được, script nhúng khoá phiên của riêng lần gửi đó vào `week3.pcapng`, nên Wireshark tự giải mã và hiện `filename="20233659_test.jpg"`. Người nghe lén trên đường truyền không có khoá này.

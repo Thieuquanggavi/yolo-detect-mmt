@@ -1,0 +1,19 @@
+$ shark -Y dns or tcp.flags.syn==1 or tls.handshake
+    1   0.000000   172.17.0.2 → 192.168.65.7 DNS 117 Standard query 0xc5e2 AAAA yolo-detect-api.onrender.com OPT
+    2   0.000424   172.17.0.2 → 192.168.65.7 DNS 117 Standard query 0xfc1a A yolo-detect-api.onrender.com OPT
+    3   0.008382 192.168.65.7 → 172.17.0.2   DNS 94 Standard query response 0xc5e2 AAAA yolo-detect-api.onrender.com
+    4   0.021350 192.168.65.7 → 172.17.0.2   DNS 307 Standard query response 0xfc1a A yolo-detect-api.onrender.com CNAME gcp-us-west1-1.origin.onrender.com CNAME gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net A 216.24.57.18 A 216.24.57.16 CNAME gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net A 216.24.57.18 A 216.24.57.16 A 216.24.57.18 A 216.24.57.16
+    5   0.024723   172.17.0.2 → 216.24.57.18 TCP 80 44220 → 443 [SYN] Seq=0 Win=65495 Len=0 MSS=65495 SACK_PERM TSval=2539886963 TSecr=0 WS=1024
+    6   0.062828 216.24.57.18 → 172.17.0.2   TCP 80 443 → 44220 [SYN, ACK] Seq=0 Ack=1 Win=65408 Len=0 MSS=65495 SACK_PERM TSval=1717063068 TSecr=2539886963 WS=128
+    8   0.066978   172.17.0.2 → 216.24.57.18 TLSv1.2 1651 Client Hello (SNI=yolo-detect-api.onrender.com)
+   10   0.105978 216.24.57.18 → 172.17.0.2   TLSv1.3 1472 Server Hello, Change Cipher Spec
+   14   0.106165 216.24.57.18 → 172.17.0.2   TLSv1.3 1176 Encrypted Extensions, Certificate, Certificate Verify, Finished
+   16   0.110039   172.17.0.2 → 216.24.57.18 TLSv1.3 152 Change Cipher Spec, Finished
+   29   0.144876 216.24.57.18 → 172.17.0.2   HTTP2 616 SETTINGS[0], WINDOW_UPDATE[0]
+
+$ shark -Y tls.handshake.type==1 -T fields -e ip.src -e ip.dst -e tls.handshake.extensions_server_name
+172.17.0.2	216.24.57.18	yolo-detect-api.onrender.com
+
+$ shark -Y mime_multipart.header.content-disposition -T fields -e frame.number -e mime_multipart.header.content-disposition
+41	form-data;name="file";filename="20233659_test.jpg"
+

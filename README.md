@@ -6,8 +6,8 @@ Mini project học phần **Mạng máy tính (ET4230)**, giảng viên TS. Phù
 
 | | |
 |---|---|
-| Frontend trên cloud | `ĐIỀN SAU KHI DEPLOY` |
-| Health check của backend | `ĐIỀN SAU KHI DEPLOY`/health |
+| Frontend trên cloud | https://yolo-detect-web.onrender.com |
+| Health check của backend | https://yolo-detect-api.onrender.com/health |
 | Phân tích mạng | [NETWORK.md](NETWORK.md) |
 
 **Sinh viên thực hiện:** Bùi Quang Thiều, MSSV 20233659 (làm cá nhân)
@@ -158,7 +158,7 @@ Mọi cấu hình đi qua biến môi trường, xem [.env.example](.env.example
 | Cạnh ảnh đưa vào YOLO | 640 px | 320 px, vật nhỏ dễ bị sót |
 
 - Gói miễn phí của Render có 0.1 CPU và 512 MB RAM, ngủ sau 15 phút không có truy cập và cần khoảng một phút để thức dậy ([nguồn](https://render.com/articles/do-render-apps-sleep-or-have-cold-starts)). Hãy mở trước vài phút khi demo.
-- Đo thử trong container bị giới hạn đúng 0.1 CPU và 512 MB, với cấu hình trong `render.yaml`: khởi động khoảng 67 giây, một ảnh 0,9 giây, video 3 giây mất 11,3 giây, RAM khoảng 234 MB. Đây là mô phỏng, chưa phải số đo trên Render.
+- Đo thử trong container bị giới hạn đúng 0.1 CPU và 512 MB, với cấu hình trong `render.yaml`: khởi động khoảng 67 giây, một ảnh 0,9 giây, video 3 giây mất 11,3 giây, RAM khoảng 234 MB. Đây là mô phỏng. Đo thật trên Render ngày 22/12/2026: sau 17 phút nghỉ, `/health` trả lời sau 42,7 giây.
 - Mỗi lúc chỉ chạy một lượt suy luận; các request khác xếp hàng.
 - Video kết quả nằm trên ổ đĩa tạm, mất khi container khởi động lại. Âm thanh của video bị bỏ.
 - Kết quả của mô hình không chắc chắn: có thể nhận sai hoặc sót, và chỉ biết 80 lớp của bộ dữ liệu COCO.

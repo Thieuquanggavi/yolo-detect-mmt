@@ -1,0 +1,36 @@
+$ t curl -si -m 1200 -w \nsent=%{size_upload} total_s=%{time_total}\n -F file=@/ev/tmp-big.mp4 https://yolo-detect-api.onrender.com/api/detect/video
+
+sent=49757983 total_s=1200.001377
+(mã thoát 28)
+
+# File 12 MB, vừa vượt giới hạn 11 MB của backend
+$ t curl -si -m 600 -w \nsent=%{size_upload} total_s=%{time_total}\n -F file=@/ev/tmp-12mb.mp4 https://yolo-detect-api.onrender.com/api/detect/video
+HTTP/2 413 
+date: Tue, 22 Dec 2026 10:18:47 GMT
+content-type: application/json
+cf-cache-status: DYNAMIC
+rndr-id: fded2610-d603-402f
+server: cloudflare
+vary: Origin
+vary: Accept-Encoding
+x-render-origin-server: uvicorn
+cf-ray: a6de5c514d3a5dff-HKG
+alt-svc: h3=":443"; ma=86400
+
+{"detail":"Dữ liệu gửi lên vượt giới hạn 11 MB"}
+sent=12583128 total_s=250.616638
+
+$ t curl -si -m 300 -F file=@/ev/tmp-long.mp4 https://yolo-detect-api.onrender.com/api/detect/video
+HTTP/2 422 
+date: Tue, 22 Dec 2026 10:18:56 GMT
+content-type: application/json
+cf-cache-status: DYNAMIC
+rndr-id: b7a1f0e0-43a2-4c23
+server: cloudflare
+vary: Origin
+vary: Accept-Encoding
+x-render-origin-server: uvicorn
+cf-ray: a6de6273e9c28129-HKG
+alt-svc: h3=":443"; ma=86400
+
+{"detail":"Video dài hơn giới hạn 5 giây"}
