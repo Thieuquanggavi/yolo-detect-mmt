@@ -1,0 +1,9 @@
+# Lỗi CORS trên trình duyệt, đo ngày 22/12/2026.
+# Backend chạy tạm với CORS_ORIGINS=http://localhost:9999 (không cho phép 5173), frontend chạy `npm run dev`.
+# Chép từ console và danh sách request của trình duyệt (nhân Chromium) khi mở http://localhost:5173,
+# và từ `docker logs` của backend.
+
+[console] Access to fetch at 'http://localhost:8000/health' from origin 'http://localhost:5173' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+[console] Failed to load resource: net::ERR_FAILED
+[network] GET http://localhost:8000/health [FAILED: net::ERR_FAILED]
+[backend] INFO:     172.17.0.1:58612 - "GET /health HTTP/1.1" 200 OK

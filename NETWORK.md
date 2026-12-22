@@ -51,6 +51,14 @@ HTTP/1.1 200 OK
 vary: Origin                                  (không có access-control-allow-origin)
 ```
 
+Trên trình duyệt, khi backend tạm chạy với danh sách cho phép không có origin của frontend ([week1-q2-cors-browser.txt](network/evidence/week1-q2-cors-browser.txt)):
+
+```
+[console] Access to fetch at 'http://localhost:8000/health' from origin 'http://localhost:5173' has been
+          blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+[backend] "GET /health HTTP/1.1" 200 OK
+```
+
 ĐIỀN: ảnh chụp lỗi CORS trong DevTools.
 
 Với origin lạ, server vẫn trả 200 vì CORS **không phải tường lửa của server**. Request đã tới nơi, được xử lý và response đã về tới máy. Chính trình duyệt kiểm tra header `Access-Control-Allow-Origin`, thấy thiếu, và không cho mã JavaScript đọc response. `curl` không áp dụng quy tắc này nên vẫn đọc được bình thường.
