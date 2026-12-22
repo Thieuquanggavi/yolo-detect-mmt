@@ -1,6 +1,6 @@
 $ docker network inspect yolo-web_app --format {{range .IPAM.Config}}subnet={{.Subnet}} gateway={{.Gateway}}{{"\n"}}{{end}}{{range .Containers}}{{.Name}} {{.IPv4Address}} {{.MacAddress}}{{"\n"}}{{end}}
-subnet=172.18.0.0/16 gateway=172.18.0.1
-yolo-web-frontend-1 172.18.0.3/16 26:a1:f3:b2:7c:f5
-yolo-web-backend-1 172.18.0.2/16 56:24:33:0d:6d:55
+subnet=172.19.0.0/16 gateway=172.19.0.1
+yolo-web-backend-1 172.19.0.2/16 66:bb:fc:40:01:51
+yolo-web-frontend-1 172.19.0.3/16 b2:bf:9b:4a:a0:34
 
 

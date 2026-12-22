@@ -50,7 +50,7 @@ flowchart LR
 flowchart LR
   B[Trình duyệt]
   subgraph H[Máy chạy Docker]
-    subgraph N[Mạng bridge của project, ví dụ 172.18.0.0/16]
+    subgraph N[Mạng bridge của project, ví dụ 172.19.0.0/16]
       F[frontend<br/>nginx :80]
       A[backend<br/>FastAPI :8000]
       Q[(DNS của Docker<br/>127.0.0.11)]

@@ -1,28 +1,28 @@
-$ curl -si -F file=@/tmp/x/vanban.jpg http://localhost:8000/api/detect/image
+$ curl -si -F file=@/var/folders/3_/m909d3nj5rb6166mzn_q2kt40000gn/T/tmp.NTZKhqIk48/vanban.jpg http://localhost:8000/api/detect/image
 HTTP/1.1 415 Unsupported Media Type
-date: Tue, 22 Dec 2026 06:41:14 GMT
+date: Tue, 22 Dec 2026 08:54:20 GMT
 server: uvicorn
 content-length: 63
 content-type: application/json
 vary: Origin
 
 {"detail":"Nội dung file không phải ảnh JPG hoặc PNG"}
-$ curl -si -F file=@/tmp/x/qua_lon.jpg http://localhost:8000/api/detect/image
+$ curl -si -F file=@/var/folders/3_/m909d3nj5rb6166mzn_q2kt40000gn/T/tmp.NTZKhqIk48/qua_lon.jpg http://localhost:8000/api/detect/image
 HTTP/1.1 100 Continue
 
-HTTP/1.1 413 Content Too Large
-date: Tue, 22 Dec 2026 06:41:14 GMT
+HTTP/1.1 413 Request Entity Too Large
+date: Tue, 22 Dec 2026 08:54:20 GMT
 server: uvicorn
 content-length: 44
 content-type: application/json
 vary: Origin
 
 {"detail":"File vượt giới hạn 10 MB"}
-$ curl -si -F file=@/tmp/x/vuot_tran.mp4 http://localhost:8000/api/detect/video
+$ curl -si -F file=@/var/folders/3_/m909d3nj5rb6166mzn_q2kt40000gn/T/tmp.NTZKhqIk48/vuot_tran.mp4 http://localhost:8000/api/detect/video
 HTTP/1.1 100 Continue
 
-HTTP/1.1 413 Content Too Large
-date: Tue, 22 Dec 2026 06:41:14 GMT
+HTTP/1.1 413 Request Entity Too Large
+date: Tue, 22 Dec 2026 08:54:21 GMT
 server: uvicorn
 content-length: 62
 content-type: application/json

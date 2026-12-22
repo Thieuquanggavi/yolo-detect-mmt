@@ -2,13 +2,13 @@
 
 Sinh viên: Bùi Quang Thiều, MSSV 20233659
 
-> **Trước khi nộp:** số liệu Tuần 1 và Tuần 2 dưới đây lấy từ một lần chạy mẫu trên máy Linux, với MSSV giả `00000000`. Cần chạy lại các script trên máy của sinh viên với MSSV thật, thay các con số cho khớp, chụp thêm ảnh DevTools/Wireshark, rồi xoá khung này. Địa chỉ IP trên máy đó có thể khác.
->
-> ```bash
-> scripts/evidence_week1.sh 20233659      # backend chạy ở cổng 8000
-> scripts/evidence_week2.sh 20233659      # sau docker compose up -d, tạo network/week2.pcapng
-> scripts/evidence_week3.sh 20233659 https://<frontend> https://<backend>   # tạo network/week3.pcapng
-> ```
+Số liệu Tuần 1 và Tuần 2 đo ngày 22/12/2026 trên máy cá nhân: macOS 26.2 (chip Intel), Docker Desktop 4.103.0. Để đo lại, chạy các script sau (địa chỉ IP và thời gian có thể khác giữa các lần chạy):
+
+```bash
+scripts/evidence_week1.sh 20233659      # backend chạy ở cổng 8000
+scripts/evidence_week2.sh 20233659      # sau docker compose up -d, tạo network/week2.pcapng
+scripts/evidence_week3.sh 20233659 https://<frontend> https://<backend>   # tạo network/week3.pcapng
+```
 
 Output đầy đủ nằm trong [network/evidence/](network/evidence/).
 
@@ -22,7 +22,7 @@ Bằng chứng: [week1-q1-curl.txt](network/evidence/week1-q1-curl.txt)
 > POST /api/detect/image HTTP/1.1
 > Host: localhost:8000
 > Content-Length: 137626
-> Content-Type: multipart/form-data; boundary=------------------------...
+> Content-Type: multipart/form-data; boundary=------------------------orgLJIWWSGgKo3J9G6Fh0T
 < HTTP/1.1 200 OK
 < content-type: application/json
 ```
@@ -32,21 +32,28 @@ Bằng chứng: [week1-q1-curl.txt](network/evidence/week1-q1-curl.txt)
 - **`boundary`:** chuỗi ngẫu nhiên do client chọn để đánh dấu ranh giới giữa các phần. Server cắt body theo chuỗi này, nên nó không được trùng với nội dung file.
 - **`Content-Length`:** 137626 byte. File ảnh là 137419 byte, 207 byte còn lại là boundary và header của từng phần. TCP chỉ là dòng byte liên tục, không có điểm kết thúc thông điệp, nên HTTP cần số này để biết body dừng ở đâu.
 - **Mã trạng thái:** `200 OK`.
-- **Địa chỉ lắng nghe:** `ss -ltnp` cho thấy `127.0.0.1:8000`. Đây là loopback nên chỉ chính máy này kết nối được. Trong Docker, backend phải nghe ở `0.0.0.0` (xem câu 4 của Tuần 2).
+- **Địa chỉ lắng nghe:** macOS không có `ss` nên script dùng `lsof -nP -iTCP:8000 -sTCP:LISTEN`, kết quả là `TCP 127.0.0.1:8000 (LISTEN)`. Đây là loopback nên chỉ chính máy này kết nối được. Tiến trình giữ cổng là `com.docke` (tên bị `lsof` cắt ngắn, tiến trình `com.docker.backend` của Docker Desktop), không phải uvicorn: backend chạy trong container, được publish bằng `-p 127.0.0.1:8000:8000`, và Docker Desktop nhận kết nối trên máy Mac rồi chuyển vào container. Bên trong container, backend phải nghe ở `0.0.0.0` (xem câu 4 của Tuần 2).
 
 ### 2. Vì sao 5173 và 8000 là hai origin?
 
 Origin gồm **giao thức, tên máy và cổng**. `http://localhost:5173` và `http://localhost:8000` khác cổng nên là hai origin khác nhau, dù cùng một máy.
 
-Bằng chứng khi tạm bỏ origin của frontend khỏi danh sách cho phép: [week1-q2-cors.txt](network/evidence/week1-q2-cors.txt)
+Bằng chứng: [week1-q2-cors.txt](network/evidence/week1-q2-cors.txt). Gửi cùng một request với hai header `Origin` khác nhau:
 
 ```
-[console] Access to fetch at 'http://localhost:8000/health' from origin 'http://localhost:5173'
-          has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present...
-[backend] "GET /health HTTP/1.1" 200 OK
+$ curl -si -H "Origin: http://localhost:5173" http://localhost:8000/health
+HTTP/1.1 200 OK
+access-control-allow-origin: http://localhost:5173
+vary: Origin
+
+$ curl -si -H "Origin: http://localhost:9999" http://localhost:8000/health
+HTTP/1.1 200 OK
+vary: Origin                                  (không có access-control-allow-origin)
 ```
 
-Server vẫn trả 200 vì CORS **không phải tường lửa của server**. Request đã tới nơi, được xử lý và response đã về tới máy. Chính trình duyệt kiểm tra header `Access-Control-Allow-Origin`, thấy thiếu, và không cho mã JavaScript đọc response. `curl` không áp dụng quy tắc này nên vẫn đọc được bình thường.
+ĐIỀN: ảnh chụp lỗi CORS trong DevTools.
+
+Với origin lạ, server vẫn trả 200 vì CORS **không phải tường lửa của server**. Request đã tới nơi, được xử lý và response đã về tới máy. Chính trình duyệt kiểm tra header `Access-Control-Allow-Origin`, thấy thiếu, và không cho mã JavaScript đọc response. `curl` không áp dụng quy tắc này nên vẫn đọc được bình thường.
 
 Khi upload ảnh thì khác một chút: frontend theo dõi tiến độ gửi (`xhr.upload.onprogress`), nên trình duyệt phải hỏi trước bằng request **preflight** `OPTIONS`. Preflight bị từ chối (400) và request `POST` thật không hề được gửi.
 
@@ -57,7 +64,7 @@ Bằng chứng: [week1-q3-errors.txt](network/evidence/week1-q3-errors.txt)
 | Thử nghiệm | Mã | Lý do |
 |---|---|---|
 | File văn bản đổi đuôi thành `.jpg` | **415** Unsupported Media Type | Request đúng cú pháp, nhưng định dạng nội dung không được hỗ trợ. Server xem các byte đầu của file (JPEG là `FF D8 FF`), không tin đuôi file hay `Content-Type` do client khai |
-| Ảnh 11 MB, video 30 MB | **413** Content Too Large | Lỗi nằm ở kích thước, không phải định dạng. Client biết cần giảm dung lượng |
+| Ảnh 11 MB, video 30 MB | **413** Content Too Large (server in tên cũ `Request Entity Too Large`) | Lỗi nằm ở kích thước, không phải định dạng. Client biết cần giảm dung lượng |
 | Ảnh JPEG bị hỏng (có trong test) | **400** Bad Request | Đúng loại file nhưng dữ liệu không giải mã được |
 
 Dùng 400 cho mọi trường hợp cũng không sai, nhưng mã cụ thể giúp client biết phải sửa gì. Cả ba đều là 4xx vì lỗi thuộc về phía gửi; server vẫn chạy bình thường.
@@ -71,10 +78,10 @@ Thời gian truyền (bỏ qua trễ lan truyền) = kích thước / băng thô
 | 10 Mb/s | 160 / 10 = **16 giây** |
 | 100 Mb/s | 160 / 100 = **1,6 giây** |
 
-Đo được ([week1-q4-timing.txt](network/evidence/week1-q4-timing.txt)): video 60 khung hình xử lý hết 4,88 giây, tức khoảng 81 ms mỗi khung. Nếu file 20 MB là video 10 giây ở 25 khung/giây (250 khung) thì xử lý mất khoảng 20 giây.
+Đo được ([week1-q4-timing.txt](network/evidence/week1-q4-timing.txt)): video 60 khung hình xử lý hết 6,29 giây (`processing_ms` = 6289,7), tức khoảng 105 ms mỗi khung. Nếu file 20 MB là video 10 giây ở 25 khung/giây (250 khung) thì xử lý mất khoảng 26 giây.
 
-- Ở 10 Mb/s, hai phần gần bằng nhau (16 giây so với 20 giây).
-- Ở 100 Mb/s, YOLO chiếm gần hết thời gian (1,6 giây so với 20 giây). Tăng băng thông thêm không giúp được nhiều; phải giảm khối lượng tính toán.
+- Ở 10 Mb/s, YOLO đã chậm hơn upload (26 giây so với 16 giây), nhưng thời gian gửi vẫn đáng kể.
+- Ở 100 Mb/s, YOLO chiếm gần hết thời gian (1,6 giây so với 26 giây). Tăng băng thông thêm không giúp được nhiều; phải giảm khối lượng tính toán.
 
 Giao diện web hiển thị sẵn ba phần này cho từng request (Gửi lên, Server xử lý, Nhận về).
 
@@ -85,23 +92,23 @@ Giao diện web hiển thị sẵn ba phần này cho từng request (Gửi lên
 Bằng chứng: [week2-q1-network.txt](network/evidence/week2-q1-network.txt)
 
 ```
-subnet=172.18.0.0/16 gateway=172.18.0.1
-yolo-web-frontend-1 172.18.0.3/16
-yolo-web-backend-1  172.18.0.2/16
+subnet=172.19.0.0/16 gateway=172.19.0.1
+yolo-web-backend-1  172.19.0.2/16
+yolo-web-frontend-1 172.19.0.3/16
 ```
 
 Subnet này thuộc dải private **172.16.0.0/12** (172.16.0.0 đến 172.31.255.255) theo RFC 1918.
 
-Hai máy khác nhau có thể có container trùng địa chỉ vì địa chỉ private chỉ có ý nghĩa bên trong mạng bridge của từng máy. Router trên Internet không định tuyến các dải này. Khi container ra ngoài, luật `MASQUERADE` thay IP nguồn bằng IP của máy chủ, nên bên ngoài không bao giờ thấy 172.18.0.2.
+Hai máy khác nhau có thể có container trùng địa chỉ vì địa chỉ private chỉ có ý nghĩa bên trong mạng bridge của từng máy. Router trên Internet không định tuyến các dải này. Khi container ra ngoài, luật `MASQUERADE` thay IP nguồn bằng IP của máy chủ, nên bên ngoài không bao giờ thấy 172.19.0.2.
 
 ### 2. Tên `backend` được phân giải ra sao?
 
 Bằng chứng: [week2-q2-dns.txt](network/evidence/week2-q2-dns.txt)
 
 ```
-$ getent hosts backend      ->  172.18.0.2  backend
+$ getent hosts backend      ->  172.19.0.2  backend
 /etc/resolv.conf            ->  nameserver 127.0.0.11
-wget http://localhost:8000  ->  can't connect to remote host (127.0.0.1): Connection refused
+wget http://localhost:8000  ->  can't connect to remote host: Connection refused
 ```
 
 DNS server là **127.0.0.11**, bộ phân giải Docker đặt sẵn trong mỗi container thuộc mạng do người dùng tạo. Nó biết tên các service của Compose; tên khác thì chuyển tiếp ra DNS bên ngoài.
@@ -123,18 +130,18 @@ Bằng chứng: [week2-q4-nat.txt](network/evidence/week2-q4-nat.txt)
 frontend  0.0.0.0:8080->80/tcp
 backend   8000/tcp                       (không publish)
 
-DNAT        tcp  0.0.0.0/0      0.0.0.0/0   tcp dpt:8080 to:172.18.0.3:80
-MASQUERADE  all  172.18.0.0/16  0.0.0.0/0
+DNAT        tcp  0.0.0.0/0      0.0.0.0/0   tcp dpt:8080 to:172.19.0.3:80
+MASQUERADE  all  172.19.0.0/16  0.0.0.0/0
 ```
 
-(Trên macOS và Windows, Docker chạy trong một máy ảo Linux, nên script đọc iptables bên trong máy ảo đó.)
+(Trên macOS, Docker Desktop chạy container trong một máy ảo Linux, nên các luật trên là iptables bên trong máy ảo đó, không phải của macOS.)
 
 | | Luật Docker | Bảng NAT/PAT trong bài giảng |
 |---|---|---|
-| Chiều vào | `DNAT`: đích `<máy host>:8080` đổi thành `172.18.0.3:80` | Port forwarding: một dòng tĩnh do người quản trị đặt trước |
+| Chiều vào | `DNAT`: đích `<máy host>:8080` đổi thành `172.19.0.3:80` | Port forwarding: một dòng tĩnh do người quản trị đặt trước |
 | Chiều ra | `MASQUERADE`: đổi IP nguồn (và cổng khi cần) thành của máy host | PAT: dòng động, tạo ra khi có kết nối đi ra |
 
-Giống nhau ở chỗ router ghi nhớ từng kết nối để dịch ngược gói trả lời. Lưu ý: chặng nginx tới backend nằm trong cùng một mạng bridge nên không đi qua NAT. Khi truy cập từ chính máy Linux qua `localhost:8080`, luật DNAT bỏ qua dải 127.0.0.0/8 và tiến trình `docker-proxy` chuyển tiếp thay.
+Giống nhau ở chỗ router ghi nhớ từng kết nối để dịch ngược gói trả lời. Lưu ý: chặng nginx tới backend nằm trong cùng một mạng bridge nên không đi qua NAT. Khi truy cập `localhost:8080` từ máy Mac, Docker Desktop nhận kết nối trên macOS rồi chuyển vào máy ảo. Vì vậy nginx không thấy địa chỉ 127.0.0.1 mà thấy client là `192.168.65.1` (header `X-Real-IP` trong khung 20 của `week2.pcapng`).
 
 **Đổi backend sang nghe `127.0.0.1`** ([week2-q4-loopback.txt](network/evidence/week2-q4-loopback.txt)):
 
@@ -144,19 +151,20 @@ LISTEN    127.0.0.1:8000
 curl http://localhost:8080/health  ->  502 Bad Gateway
 ```
 
-Health check **vẫn qua**, nhưng ứng dụng **hỏng**. Lệnh health check chạy bên trong container backend nên đi qua loopback và kết nối được. nginx ở container khác gửi gói tới `172.18.0.2:8000`, nơi không có socket nào lắng nghe, nên bị từ chối và nginx trả 502. Với `0.0.0.0`, socket nhận kết nối trên mọi card mạng. Bài học: health check chạy bên trong container không chứng minh được rằng dịch vụ truy cập được từ bên ngoài.
+Health check **vẫn qua**, nhưng ứng dụng **hỏng**. Lệnh health check chạy bên trong container backend nên đi qua loopback và kết nối được. nginx ở container khác gửi gói tới `172.19.0.2:8000`, nơi không có socket nào lắng nghe, nên bị từ chối và nginx trả 502. Với `0.0.0.0`, socket nhận kết nối trên mọi card mạng. Bài học: health check chạy bên trong container không chứng minh được rằng dịch vụ truy cập được từ bên ngoài.
 
 ### 5. Phân tích `week2.pcapng`
 
-Bằng chứng: [week2-q5-pcap.txt](network/evidence/week2-q5-pcap.txt). File mẫu: [mau-week2.pcapng](network/mau-week2.pcapng); file để nộp là `network/week2.pcapng` do script tạo ra.
+Bằng chứng: [week2-q5-pcap.txt](network/evidence/week2-q5-pcap.txt). File bắt gói: [week2.pcapng](network/week2.pcapng).
 
 | Khung | Nội dung |
 |---|---|
-| 1, 2 | DNS: `127.0.0.1 → 127.0.0.11` hỏi bản ghi A của `backend`, trả lời `172.18.0.2` |
-| 3, 4, 5 | Bắt tay TCP: `SYN`, `SYN-ACK`, `ACK` giữa nginx `172.18.0.3:58840` và backend `172.18.0.2:8000` |
-| 21 | Khung cuối của `POST /api/detect/image`, chứa ảnh với `filename="00000000_test.jpg"` |
-| 48 | `HTTP/1.1 200 OK`, body JSON, sau khung 21 khoảng 100 ms (phần lớn là thời gian YOLO) |
-| 50, 51 | `FIN` từ hai phía, đóng kết nối |
+| 1, 2 | DNS: `127.0.0.1 → 127.0.0.11` hỏi bản ghi A của `backend`, trả lời `172.19.0.2` |
+| 3, 4, 5 | Bắt tay TCP: `SYN`, `SYN-ACK`, `ACK` giữa nginx `172.19.0.3:41610` và backend `172.19.0.2:8000` |
+| 6 đến 20 | `POST /api/detect/image`: khung 6 chứa header, khung 20 là đoạn cuối. Wireshark ghép 9 đoạn TCP (137912 byte) và hiển thị request ở khung 20, có ảnh với `filename="20233659_test.jpg"` |
+| 21, 22 | nginx gửi lại 1138 byte cuối (*TCP Retransmission*). ACK ở khung 22 kèm SACK cho đúng đoạn đó, tức backend đã nhận từ trước, không mất dữ liệu |
+| 23 đến 47 | `HTTP/1.1 200 OK`, body JSON. Khung 23 là đoạn đầu, đến sau khung 20 khoảng 137 ms (phần lớn là thời gian YOLO: `inference_ms` = 115,0); Wireshark hiển thị response ở khung cuối, khung 47 |
+| 49, 50, 51 | `FIN` từ nginx, `FIN` từ backend, `ACK` cuối, đóng kết nối |
 
 Truy vấn DNS **không đi qua bridge**, vì 127.0.0.11 nằm ngay trong namespace của container frontend. Script bắt thêm trên card `lo` của container đó rồi ghép hai file lại. Docker chuyển cổng 53 sang một cổng ngẫu nhiên, nên trong Wireshark cần chọn *Decode As… > DNS* cho cổng UDP này.
 

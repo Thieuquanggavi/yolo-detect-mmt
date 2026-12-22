@@ -1,29 +1,31 @@
-$ curl -sv -o /dev/null -F file=@network/evidence/00000000_test.jpg http://localhost:8000/api/detect/image
+$ curl -sv -o /dev/null -F file=@network/evidence/20233659_test.jpg http://localhost:8000/api/detect/image
 * Host localhost:8000 was resolved.
 * IPv6: ::1
 * IPv4: 127.0.0.1
+*   Trying [::1]:8000...
+* connect to ::1 port 8000 from ::1 port 49778 failed: Connection refused
 *   Trying 127.0.0.1:8000...
 * Connected to localhost (127.0.0.1) port 8000
 > POST /api/detect/image HTTP/1.1
 > Host: localhost:8000
-> User-Agent: curl/8.5.0
+> User-Agent: curl/8.7.1
 > Accept: */*
 > Content-Length: 137626
-> Content-Type: multipart/form-data; boundary=------------------------2M3Fo3l7iqWgO4dNJ7aqfh
+> Content-Type: multipart/form-data; boundary=------------------------orgLJIWWSGgKo3J9G6Fh0T
 > 
-} [65536 bytes data]
-* We are completely uploaded and fine
+} [65326 bytes data]
+* upload completely sent off: 137626 bytes
 < HTTP/1.1 200 OK
-< date: Tue, 22 Dec 2026 06:41:14 GMT
+< date: Tue, 22 Dec 2026 08:54:19 GMT
 < server: uvicorn
-< content-length: 367502
+< content-length: 367520
 < content-type: application/json
 < vary: Origin
 < 
-{ [65536 bytes data]
+{ [32768 bytes data]
 * Connection #0 to host localhost left intact
 
-$ ss -ltnp sport = :8000
-State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
-LISTEN 0      2048       127.0.0.1:8000      0.0.0.0:*    users:(("uvicorn",pid=10490,fd=12))
+$ lsof -nP -iTCP:8000 -sTCP:LISTEN
+COMMAND    PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+com.docke 1656  mac  105u  IPv4 0x2e79523488088785      0t0  TCP 127.0.0.1:8000 (LISTEN)
 
